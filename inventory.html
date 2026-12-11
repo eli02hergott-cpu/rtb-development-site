@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261124l">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 </head>
 <body data-page="inventory">
 <a class="skip" href="#main">Skip to content</a>
@@ -22,22 +22,24 @@
 <section class="page-head" style="background-image:url('images/aerial-pond.jpg')">
   <div class="wrap row">
     <h1>Current projects</h1>
-    <p class="aside" id="summary"></p>
+    <div class="aside"><p id="summary"></p><a class="text-link" href="#lots-section">Jump to lot inventory ↓</a></div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
+    <div class="project-filters" role="group" aria-label="Filter current projects"></div>
     <div class="tiles" id="communities"></div>
   </div>
 </section>
 
 <section class="section" id="lots-section">
   <div class="wrap">
-    <div class="section-head"><h2>Lots</h2></div>
+    <div class="section-head"><h2>Lot inventory</h2><p>Select a lot to see it on the site plan.</p></div>
     <div class="toolbar">
       <div class="seg" id="status-seg" role="group" aria-label="Filter by status">
         <button data-status="available" aria-pressed="true">Available</button>
+        <button data-status="presale" aria-pressed="false">Presale</button>
         <button data-status="contract" aria-pressed="false">Under contract</button>
         <button data-status="sold" aria-pressed="false">Sold</button>
         <button data-status="all" aria-pressed="false">All</button>
@@ -63,7 +65,7 @@
 </main>
 <footer class="site-footer"></footer>
 <script src="data/inventory.js?v=20261124l"></script>
-<script src="js/site.js?v=20261124l"></script>
-<script src="js/pages.js?v=20261124l"></script>
+<script src="js/site.js?v=20261211a"></script>
+<script src="js/pages.js?v=20261211a"></script>
 </body>
 </html>

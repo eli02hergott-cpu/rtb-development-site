@@ -50,7 +50,11 @@
   function header(active) {
     return `
       <div class="wrap">
-        <a class="brand" href="index.html">RTB <span>Development</span></a>
+        <a class="brand" href="index.html">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M3 9 26 3l11 8v20l-23 6-11-8Z M3 19l23-6 11 8M14 37V26l23-6M14 6v10M26 3v10M26 23v11"/>
+          </svg>RTB <span>Development</span>
+        </a>
         <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h16M3 15h16"/></svg>
         </button>
@@ -96,21 +100,23 @@
     document.querySelector(".site-header").innerHTML = header(active);
     document.querySelector(".site-footer").innerHTML = footer();
 
-    // Home header floats over the hero; turn solid once the hero scrolls away.
-    if (page === "home") {
-      const h = document.querySelector(".site-header");
-      const onScroll = () => h.classList.toggle("is-solid", window.scrollY > window.innerHeight * 0.6);
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-
     const toggle = document.querySelector(".nav-toggle");
     const nav = document.getElementById("site-nav");
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("is-open");
-      document.querySelector(".site-header").classList.toggle("is-solid", open || window.scrollY > window.innerHeight * 0.6);
+    function setMenu(open) {
+      nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
+    }
+    toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        setMenu(false);
+        toggle.focus();
+      }
     });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".site-header")) setMenu(false);
+    });
+    matchMedia("(max-width: 940px)").addEventListener("change", () => setMenu(false));
   }
 
   window.RTBUI = { STATUS, esc, money, moneyShort, acres, sqft, status, fullName, photo, communityStats };

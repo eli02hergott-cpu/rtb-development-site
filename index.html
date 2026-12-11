@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261124l">
+<link rel="stylesheet" href="css/site.css?v=20261211a">
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -21,26 +21,29 @@
 
 <section class="hero" id="hero">
   <div class="hero-reel" id="hero-reel" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="where caps">Greenwood, South Carolina &nbsp;·&nbsp; Evans, Georgia</p>
-    <h1>Finished lots, ready to build.</h1>
-    <div class="hero-foot">
-      <p>RTB Development takes land from raw ground to recorded, serviced homesites for builders and buyers.</p>
-      <div class="actions">
-        <a class="btn btn-light" href="inventory.html">Current projects</a>
-        <a class="btn btn-ghost" href="projects.html">Past projects</a>
-      </div>
+  <div class="wrap hero-inner">
+    <p class="kicker">South Carolina &amp; Georgia</p>
+    <h1>Finished lots.<br><em>Ready to build.</em></h1>
+    <p class="hero-copy">We develop land into recorded, serviced homesites for homebuilders and individual buyers.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="inventory.html#lots-section">View lot inventory</a>
+      <a class="btn btn-ghost" href="#current">Explore projects</a>
+    </div>
+    <div class="reel-controls" role="group" aria-label="Aerial photos" hidden>
+      <span id="reel-count" aria-live="polite"></span>
+      <button type="button" aria-label="Previous aerial photo" data-step="-1">←</button>
+      <button type="button" aria-label="Next aerial photo" data-step="1">→</button>
     </div>
   </div>
-  <span class="scroll-cue" aria-hidden="true"></span>
 </section>
 
-<section class="section">
+<section class="section" id="current">
   <div class="wrap">
-    <div class="section-head reveal">
-      <div><p class="kicker">Current projects</p><h2>Underway now</h2></div>
-      <a class="text-link" href="inventory.html">View all current projects</a>
+    <div class="section-head">
+      <h2>Current projects</h2>
+      <a class="text-link" href="inventory.html">All projects &amp; lots →</a>
     </div>
+    <div class="project-filters" role="group" aria-label="Filter current projects"></div>
     <div class="tiles" id="communities"></div>
   </div>
 </section>
@@ -60,7 +63,7 @@
     <div class="teaser-photo reveal" style="background-image:url('images/aerial-forest-road.jpg')" role="img" aria-label="Aerial view of a development in the pines"></div>
     <div class="teaser-body reveal">
       <p class="kicker">Our founder</p>
-      <h2>Building since 2000. Developing since the mid-2000s.</h2>
+      <h2>From homebuilding to land development</h2>
       <p class="lede" id="teaser-text"></p>
       <p class="sig"><span id="teaser-name"></span><span>Founder</span></p>
       <a class="btn btn-line" href="about.html">About RTB</a>
@@ -81,7 +84,7 @@
 </main>
 <footer class="site-footer"></footer>
 <script src="data/inventory.js?v=20261124l"></script>
-<script src="js/site.js?v=20261124l"></script>
-<script src="js/pages.js?v=20261124l"></script>
+<script src="js/site.js?v=20261211a"></script>
+<script src="js/pages.js?v=20261211a"></script>
 </body>
 </html>

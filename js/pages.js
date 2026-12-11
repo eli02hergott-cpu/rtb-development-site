@@ -6,14 +6,13 @@
   const $ = (s, root = document) => root.querySelector(s);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  const PHASE = { selling: "Now selling", presale: "Presaling now", construction: "Under construction", "coming-soon": "Coming soon", completed: "Completed" };
+  const PHASE = { selling: "Now selling", presale: "Open for presale", construction: "Under construction", "coming-soon": "Coming soon", completed: "Completed" };
   const slug = (t) => t.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   // Past projects get a page too: give each an id and a "completed" status.
   D.pastProjects.forEach((p) => { p.id = p.id || slug(p.name + (p.phase ? " " + p.phase : "")); p.status = "completed"; });
   const projectHref = (p) => `community.html?id=${encodeURIComponent(p.id)}`;
   const lotsOf = (c) => (Array.isArray(c.lots) ? c.lots : []);
   const allLots = () => D.communities.flatMap(lotsOf);
-  const byStatus = (st) => D.communities.filter((c) => c.status === st).length;
 
   // Street frontage: "50 ft", "≈ 63 ft" when measured from the site plan, or a label such as "On cul-de-sac".
   const frontText = (l) => l.frontageLabel ? esc(l.frontageLabel) : l.frontage ? (l.frontageApprox ? "≈ " : "") + esc(l.frontage) + " ft" : "—";
@@ -36,14 +35,37 @@
 
   function communityTile(c) {
     const s = communityStats(c);
-    const flag = s.available ? "" : `<span class="tile-flag phase-${esc(c.status)}">${esc(PHASE[c.status] || "")}</span>`;
+    const flag = `<span class="tile-flag phase-${esc(c.status)}">${esc(PHASE[c.status] || "")}</span>`;
     const right = s.available ? `<span class="avail">${s.available} of ${s.total} available</span>`
       : s.presale ? `<span class="avail">${s.presale} of ${s.total} open for presale</span>` : "";
     return `
-      <a class="tile reveal" href="${projectHref(c)}">
+      <a class="tile" href="${projectHref(c)}">
         ${tileMedia(fullName(c), c.image, flag, c.imageNote)}
         ${tileBody(fullName(c), c.location, right)}
       </a>`;
+  }
+
+  function currentProjects() {
+    const grid = $("#communities");
+    const filters = $(".project-filters");
+    const groups = [
+      ["All projects", D.communities],
+      ["Available & presale", D.communities.filter(project => lotsOf(project).some(lot => ["available", "presale"].includes(lot.status)))],
+      ...["construction", "coming-soon"].map(phase => [PHASE[phase], D.communities.filter(project => project.status === phase)])
+    ];
+    for (const [label, projects] of groups) {
+      if (!projects.length) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-controls", grid.id);
+      button.innerHTML = `${label} <span>${projects.length}</span>`;
+      button.addEventListener("click", () => {
+        for (const item of filters.children) item.setAttribute("aria-pressed", String(item === button));
+        grid.innerHTML = projects.map(communityTile).join("");
+      });
+      filters.append(button);
+    }
+    filters.firstElementChild?.click();
   }
 
   function projectTile(p) {
@@ -81,7 +103,7 @@
       tbody.innerHTML = list.length
         ? list.map((r) => `
           <tr data-community="${esc(r.community.id)}" data-lot="${esc(r.id)}" tabindex="0">
-            <td class="lot-id">${esc(r.label ? r.label.replace(/^Lot /, "") : r.id)}</td>
+            <td class="lot-id">${esc(r.label ? r.label.replace(/^Lot /, "") : r.id)}${showCommunity ? `<small>${esc(fullName(r.community))}</small>` : ""}</td>
             ${showCommunity ? `<td class="col-comm">${esc(fullName(r.community))}</td>` : ""}
             <td class="num">${acres(r.acres)}</td>
             <td class="num col-front">${frontText(r)}</td>
@@ -114,9 +136,20 @@
 
   /* ---------------- home ---------------- */
   function home() {
-    $("#hero-reel").innerHTML = (D.company.heroImages || [])
-      .map((src) => `<div class="shot" style="background-image:url('${esc(src)}')"></div>`).join("");
-    $("#communities").innerHTML = D.communities.map(communityTile).join("");
+    const images = D.company.heroImages || [];
+    const controls = $(".reel-controls");
+    let index = 0;
+    function showPhoto() {
+      $("#hero-reel").style.backgroundImage = `url("${images[index]}")`;
+      $("#reel-count").textContent = `${String(index + 1).padStart(2, "0")}  /  ${String(images.length).padStart(2, "0")}`;
+    }
+    if (images.length) showPhoto();
+    controls.hidden = images.length < 2;
+    controls.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+      index = (index + Number(button.dataset.step) + images.length) % images.length;
+      showPhoto();
+    }));
+    currentProjects();
     $("#past").innerHTML = [...D.pastProjects].sort((a, b) => !!b.image - !!a.image).slice(0, 6).map(projectTile).join("");
 
     const f = D.company.founder;
@@ -128,19 +161,13 @@
 
   /* ---------------- inventory ---------------- */
   function inventory() {
-    const s = allLots().filter((l) => l.status === "available").length;
-    $("#summary").textContent = [
-      s ? plural(s, "lot", "lots") + " available" : "",
-      byStatus("construction") ? byStatus("construction") + " under construction" : "",
-      byStatus("presale") ? byStatus("presale") + " presaling now" : "",
-      byStatus("coming-soon") ? byStatus("coming-soon") + " coming soon" : ""
-    ].filter(Boolean).join(" · ");
-    $("#communities").innerHTML = D.communities.map(communityTile).join("");
+    const count = status => allLots().filter(lot => lot.status === status).length;
+    $("#summary").textContent = `${plural(count("available"), "lot", "lots")} available · ${count("presale")} for presale`;
+    currentProjects();
 
     const rows = D.communities.flatMap((c) => lotsOf(c).map((l) => ({ ...l, community: c })));
-    if (!rows.length) { $("#lots-section").hidden = true; return; }
     const table = lotTable($("#lot-rows"), rows, { onPick: goToLot });
-    const f = { status: "available", community: "all" };
+    const f = { status: count("available") ? "available" : count("presale") ? "presale" : "all", community: "all" };
 
     $("#filter-community").innerHTML =
       `<option value="all">All communities</option>` +
@@ -148,7 +175,7 @@
 
     function apply() {
       const n = table.setFilter((r) =>
-        (f.status === "all" || r.status === f.status || (f.status === "available" && r.status === "presale")) && (f.community === "all" || r.community.id === f.community));
+        (f.status === "all" || r.status === f.status) && (f.community === "all" || r.community.id === f.community));
       $("#lot-count").textContent = plural(n, "lot", "lots");
       document.querySelectorAll("#status-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === f.status)));
     }
@@ -156,7 +183,14 @@
       const b = e.target.closest("button"); if (!b) return;
       f.status = b.dataset.status; apply();
     });
-    $("#filter-community").addEventListener("change", (e) => { f.community = e.target.value; apply(); });
+    $("#filter-community").addEventListener("change", (event) => {
+      f.community = event.target.value;
+      const matching = rows.filter(row => f.community === "all" || row.community.id === f.community);
+      if (f.status !== "all" && !matching.some(row => row.status === f.status)) {
+        f.status = ["available", "presale"].find(status => matching.some(row => row.status === status)) || "all";
+      }
+      apply();
+    });
     apply();
   }
 

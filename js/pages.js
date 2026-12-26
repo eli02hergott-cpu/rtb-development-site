@@ -21,7 +21,7 @@
   // `note` = a small disclaimer shown on the photo (e.g. "Artist's rendering ...").
   function tileMedia(name, image, flag = "", note = "") {
     return image
-      ? `<div class="tile-media" role="img" aria-label="${esc(name)}">${flag}<div class="img" style="background-image:url('${esc(image)}')"></div>${note ? `<span class="photo-note">${esc(note)}</span>` : ""}</div>`
+      ? `<div class="tile-media" role="img" aria-label="${esc(name)}">${flag}<img class="img" src="${esc(image)}" loading="lazy" alt="">${note ? `<span class="photo-note">${esc(note)}</span>` : ""}</div>`
       : `<div class="tile-media no-photo">${flag}<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M17 5v24M5 17h24" opacity=".5"/><path d="M17 7l3 10-3-2-3 2z" fill="currentColor"/></svg><small>Photo coming soon</small></div>`;
   }
 
@@ -340,7 +340,7 @@
       $("#gallery").innerHTML = gallery.map((g) => {
         if (!isVideo(g)) return gallery.length === 1
           ? `<a href="${esc(g)}" target="_blank" rel="noopener" class="gallery-single"><img src="${esc(g)}" alt="${esc(fullName(c))}" loading="lazy"></a>`   // a lone image (often a plan) is shown whole
-          : `<a href="${esc(g)}" target="_blank" rel="noopener" class="gallery-item" style="background-image:url('${esc(g)}')" aria-label="${esc(fullName(c))} photo"></a>`;
+          : `<a href="${esc(g)}" target="_blank" rel="noopener" class="gallery-item" aria-label="${esc(fullName(c))} photo"><img src="${esc(g)}" loading="lazy" alt=""></a>`;
         const v = typeof g === "object" ? g : { video: g };
         return `<video class="gallery-video" src="${esc(v.video)}" ${v.poster ? `poster="${esc(v.poster)}"` : ""} controls muted loop playsinline preload="metadata" aria-label="${esc(fullName(c))} aerial video"></video>`;
       }).join("");
